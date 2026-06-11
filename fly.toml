@@ -1,0 +1,34 @@
+# fly.toml app configuration file for raccoonbets-proxy
+#
+# Public front door for the API at api.raccoonbets.org: /cable goes to
+# raccoonbets-anycable.flycast, everything else to raccoonbets-backend.flycast.
+
+app = 'raccoonbets-proxy'
+primary_region = 'sjc'
+
+[http_service]
+internal_port = 8080
+force_https = true
+auto_stop_machines = 'stop'
+auto_start_machines = true
+min_machines_running = 1
+
+[http_service.concurrency]
+type = "requests"
+hard_limit = 2000
+soft_limit = 200
+
+[[http_service.checks]]
+grace_period = "10s"
+interval = "10s"
+method = "GET"
+timeout = "2s"
+path = "/__proxy_health__"
+headers = { Host = "health.check" }
+
+[[vm]]
+size = 'shared-cpu-1x'
+
+[metrics]
+  port = 9113
+  path = '/metrics'
